@@ -55,7 +55,7 @@ footer{text-align:center;font-size:.8rem;color:#5c6662;padding:0 16px 24px}
   <section id="admin" role="tabpanel" aria-labelledby="tab-admin" hidden>
     <form id="kunci" class="kartu">
       <label for="pin"><strong>Khusus panitia PSB</strong><span>Masukkan PIN untuk membuka menu</span></label>
-      <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required>
+      <input id="pin" type="password" autocomplete="off" required>
       <button type="submit">Masuk</button>
       <p id="salah" role="alert" hidden>PIN salah, silakan coba lagi.</p>
     </form>
@@ -66,6 +66,8 @@ footer{text-align:center;font-size:.8rem;color:#5c6662;padding:0 16px 24px}
 <footer>Panitia PSB 2027 · PP. Dzunnuroin Surabaya</footer>
 
 <script src="links.js"></script>
+<script src="admin.js"></script>
+<script src="kripto.js"></script>
 <script>
 function buatKartu(t) {
   const el = document.createElement(t.sub ? 'button' : t.url ? 'a' : 'div');
@@ -82,7 +84,10 @@ if (!adaLink) {
     w.textContent = 'Menu belum bisa dimuat. Periksa file links.js (harus satu folder dengan index.html).';
   }
 }
-for (const [id, daftar] of Object.entries(adaLink ? TAUTAN : {})) {
+for (const [id, daftar] of Object.entries(adaLink ? {wali: TAUTAN.wali} : {})) {
+  pasang(id, daftar);
+}
+function pasang(id, daftar) {
   const wadah = document.querySelector('#' + id + ' .daftar');
   for (const t of daftar) {
     const el = buatKartu(t);
@@ -103,16 +108,29 @@ for (const [id, daftar] of Object.entries(adaLink ? TAUTAN : {})) {
   }
 }
 
-document.getElementById('kunci').onsubmit = (ev) => {
+document.getElementById('kunci').onsubmit = async (ev) => {
   ev.preventDefault();
   const pin = document.getElementById('pin');
-  const benar = pin.value === '1961';
-  document.getElementById('salah').hidden = benar;
-  pin.value = '';
-  if (benar) {
+  const salah = document.getElementById('salah');
+  const tombol = ev.target.querySelector('button');
+  const wadah = document.querySelector('#admin .daftar');
+  salah.hidden = true;
+  tombol.disabled = true;
+  try {
+    if (typeof ADMIN_TERKUNCI === 'undefined' || typeof bukaKunci !== 'function') throw new Error('file');
+    const url = await bukaKunci(ADMIN_TERKUNCI, pin.value);
+    wadah.textContent = '';
+    pasang('admin', menuAdmin(url));
     document.getElementById('kunci').hidden = true;
-    document.querySelector('#admin .daftar').hidden = false;
+    wadah.hidden = false;
+  } catch (e) {
+    salah.textContent = e.message === 'file'
+      ? 'File admin.js atau kripto.js belum terbaca.'
+      : 'PIN salah, silakan coba lagi.';
+    salah.hidden = false;
   }
+  pin.value = '';
+  tombol.disabled = false;
 };
 
 function buka(id) {
