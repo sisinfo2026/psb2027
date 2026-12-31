@@ -21,6 +21,10 @@ section{padding-top:16px}
 .kartu strong{display:block;color:var(--hijau)}
 .kartu span{font-size:.85rem;color:#5c6662}
 .kartu.nonaktif{opacity:.55;border-left-color:#aaa}
+.induk{width:100%;border-width:0 0 0 5px;border-style:solid;border-color:var(--emas);font:inherit;text-align:left;cursor:pointer;position:relative;padding-right:44px}
+.induk::after{content:"▾";position:absolute;right:18px;top:50%;transform:translateY(-50%);color:var(--hijau);font-size:1.2rem}
+.induk[aria-expanded="true"]::after{content:"▴"}
+.anak{padding-left:18px}
 footer{text-align:center;font-size:.8rem;color:#5c6662;padding:0 16px 24px}
 </style>
 </head>
@@ -56,26 +60,46 @@ const TAUTAN = {
   wali: [
     {judul:"Wawancara Wali Santri", ket:"Isi formulir wawancara Ayah/Ibu", url:""},
     {judul:"Data Santri Baru", ket:"Lengkapi data calon santri", url:""},
-    {judul:"Daftar Ulang Ula", ket:"Formulir daftar ulang jenjang Ula", url:""},
-    {judul:"Daftar Ulang Wustha", ket:"Formulir daftar ulang jenjang Wustha", url:""}
+    {judul:"Daftar Ulang", ket:"Pilih jenjang santri", sub:[
+      {judul:"Daftar Ulang Ula", ket:"Formulir daftar ulang jenjang Ula", url:""},
+      {judul:"Daftar Ulang Wustha", ket:"Formulir daftar ulang jenjang Wustha", url:""},
+      {judul:"Daftar Ulang Ulya", ket:"Formulir daftar ulang jenjang Ulya", url:""}
+    ]}
   ],
   admin: [
     {judul:"Data Pendaftar", ket:"Spreadsheet rekap calon santri", url:""},
     {judul:"Persetujuan Wawancara", ket:"Halaman approval hasil wawancara", url:""},
-    {judul:"Rekap Daftar Ulang", ket:"Data daftar ulang Ula dan Wustha", url:""}
+    {judul:"Rekap Daftar Ulang", ket:"Data daftar ulang Ula, Wustha, dan Ulya", url:""}
   ]
 };
 
+function buatKartu(t) {
+  const el = document.createElement(t.sub ? 'button' : t.url ? 'a' : 'div');
+  el.className = 'kartu' + (t.sub || t.url ? '' : ' nonaktif');
+  if (t.url) { el.href = t.url; el.target = '_blank'; el.rel = 'noopener'; }
+  const j = document.createElement('strong'); j.textContent = t.judul;
+  const k = document.createElement('span'); k.textContent = t.sub || t.url ? t.ket : 'Segera dibuka';
+  el.append(j, k);
+  return el;
+}
 for (const [id, daftar] of Object.entries(TAUTAN)) {
   const wadah = document.querySelector('#' + id + ' .daftar');
   for (const t of daftar) {
-    const el = document.createElement(t.url ? 'a' : 'div');
-    el.className = 'kartu' + (t.url ? '' : ' nonaktif');
-    if (t.url) { el.href = t.url; el.target = '_blank'; el.rel = 'noopener'; }
-    const j = document.createElement('strong'); j.textContent = t.judul;
-    const k = document.createElement('span'); k.textContent = t.url ? t.ket : 'Segera dibuka';
-    el.append(j, k);
+    const el = buatKartu(t);
     wadah.append(el);
+    if (!t.sub) continue;
+    const anak = document.createElement('div');
+    anak.className = 'anak';
+    anak.hidden = true;
+    anak.append(...t.sub.map(buatKartu));
+    el.type = 'button';
+    el.classList.add('induk');
+    el.setAttribute('aria-expanded', 'false');
+    el.onclick = () => {
+      anak.hidden = !anak.hidden;
+      el.setAttribute('aria-expanded', !anak.hidden);
+    };
+    wadah.append(anak);
   }
 }
 
