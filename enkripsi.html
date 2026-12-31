@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enkripsi Link Admin PSB</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:16px;background:#f4f1e8;color:#1f2a26}
+h1{font-size:1.25rem;color:#0f5c45}
+label{display:block;margin-top:12px;font-size:.9rem;font-weight:600}
+input,textarea{width:100%;padding:10px;font:inherit;border:1px solid #bbb;border-radius:8px}
+button{width:100%;min-height:48px;margin-top:12px;border:0;border-radius:10px;background:#0f5c45;color:#fff;font:inherit;font-weight:600}
+#pesan{font-size:.9rem}
+</style>
+</head>
+<body>
+<h1>Enkripsi Link Admin PSB</h1>
+<label for="pin">PIN</label>
+<input id="pin" type="password" autocomplete="off">
+<button id="muat">Muat link lama (opsional)</button>
+<label for="santri">Data Santri Baru</label><input id="santri" type="url">
+<label for="wawancara">Data Wawancara</label><input id="wawancara" type="url">
+<label for="ula">Daftar Ulang Ula</label><input id="ula" type="url">
+<label for="wustha">Daftar Ulang Wustha</label><input id="wustha" type="url">
+<label for="ulya">Daftar Ulang Ulya</label><input id="ulya" type="url">
+<button id="buat">Buat isi admin.js</button>
+<p id="pesan" role="status"></p>
+<label for="hasil">Salin semua teks ini ke admin.js</label>
+<textarea id="hasil" rows="6" readonly></textarea>
+<button id="salin">Salin</button>
+<script src="admin.js"></script>
+<script src="kripto.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const BIDANG = ['santri','wawancara','ula','wustha','ulya'];
+$('muat').onclick = async () => {
+  try {
+    const u = await bukaKunci(ADMIN_TERKUNCI, $('pin').value);
+    for (const b of BIDANG) $(b).value = u[b] || '';
+    $('pesan').textContent = 'Link lama dimuat.';
+  } catch (e) { $('pesan').textContent = 'Gagal: PIN salah atau admin.js belum terbaca.'; }
+};
+$('buat').onclick = async () => {
+  if (!$('pin').value) { $('pesan').textContent = 'Isi PIN dulu.'; return; }
+  const u = Object.fromEntries(BIDANG.map((b) => [b, $(b).value.trim()]));
+  $('hasil').value = 'const ADMIN_TERKUNCI = "' + await kunciData(u, $('pin').value) + '";\n';
+  $('pesan').textContent = 'Selesai. Salin ke admin.js.';
+};
+$('salin').onclick = () => { $('hasil').select(); document.execCommand('copy'); };
+</script>
+</body>
+</html>
