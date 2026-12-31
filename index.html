@@ -74,7 +74,13 @@ function buatKartu(t) {
   el.append(j, k);
   return el;
 }
-for (const [id, daftar] of Object.entries(TAUTAN)) {
+const adaLink = typeof TAUTAN !== 'undefined';
+if (!adaLink) {
+  for (const w of document.querySelectorAll('.daftar')) {
+    w.textContent = 'Menu belum bisa dimuat. Periksa file links.js (harus satu folder dengan index.html).';
+  }
+}
+for (const [id, daftar] of Object.entries(adaLink ? TAUTAN : {})) {
   const wadah = document.querySelector('#' + id + ' .daftar');
   for (const t of daftar) {
     const el = buatKartu(t);
