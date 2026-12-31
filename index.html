@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSB 2027 - PP. Dzunnuroin Surabaya</title>
+<style>
+:root{--hijau:#0f5c45;--emas:#b98a2e;--latar:#f4f1e8;--teks:#1f2a26}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--latar);color:var(--teks);line-height:1.5}
+header{background:var(--hijau);color:#fff;text-align:center;padding:28px 16px 48px;border-bottom:4px solid var(--emas)}
+header h1{font-size:1.5rem}
+header p{font-size:.95rem;opacity:.9}
+main{max-width:480px;margin:-24px auto 0;padding:0 16px 32px}
+.tabs{display:flex;gap:6px;background:#fff;padding:6px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.tabs button{flex:1;min-height:48px;border:0;border-radius:10px;background:transparent;color:var(--hijau);font:inherit;font-weight:600;font-size:.92rem;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--hijau);color:#fff}
+section{padding-top:16px}
+.intro{font-size:.92rem;margin-bottom:12px;text-align:center}
+.kartu{display:block;background:#fff;border-radius:12px;border-left:5px solid var(--emas);padding:14px 16px;margin-bottom:10px;text-decoration:none;color:inherit;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.kartu strong{display:block;color:var(--hijau)}
+.kartu span{font-size:.85rem;color:#5c6662}
+.kartu.nonaktif{opacity:.55;border-left-color:#aaa}
+footer{text-align:center;font-size:.8rem;color:#5c6662;padding:0 16px 24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>PSB 2027</h1>
+  <p>Penerimaan Santri Baru<br>Pondok Pesantren Dzunnuroin Surabaya</p>
+</header>
+
+<main>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-wali" aria-controls="wali">Calon Wali Santri</button>
+    <button role="tab" id="tab-admin" aria-controls="admin">Admin PSB</button>
+  </div>
+
+  <section id="wali" role="tabpanel" aria-labelledby="tab-wali">
+    <p class="intro">Ahlan wa sahlan, Bapak/Ibu. Silakan pilih layanan di bawah ini.</p>
+    <div class="daftar"></div>
+  </section>
+
+  <section id="admin" role="tabpanel" aria-labelledby="tab-admin" hidden>
+    <p class="intro">Khusus panitia PSB.</p>
+    <div class="daftar"></div>
+  </section>
+</main>
+
+<footer>Panitia PSB 2027 · PP. Dzunnuroin Surabaya</footer>
+
+<script>
+// ===== ISI TAUTAN DI SINI =====
+// Tempel URL di antara tanda kutip url:"". Jika kosong, tampil "Segera dibuka".
+const TAUTAN = {
+  wali: [
+    {judul:"Wawancara Wali Santri", ket:"Isi formulir wawancara Ayah/Ibu", url:""},
+    {judul:"Data Santri Baru", ket:"Lengkapi data calon santri", url:""},
+    {judul:"Daftar Ulang Ula", ket:"Formulir daftar ulang jenjang Ula", url:""},
+    {judul:"Daftar Ulang Wustha", ket:"Formulir daftar ulang jenjang Wustha", url:""}
+  ],
+  admin: [
+    {judul:"Data Pendaftar", ket:"Spreadsheet rekap calon santri", url:""},
+    {judul:"Persetujuan Wawancara", ket:"Halaman approval hasil wawancara", url:""},
+    {judul:"Rekap Daftar Ulang", ket:"Data daftar ulang Ula dan Wustha", url:""}
+  ]
+};
+
+for (const [id, daftar] of Object.entries(TAUTAN)) {
+  const wadah = document.querySelector('#' + id + ' .daftar');
+  for (const t of daftar) {
+    const el = document.createElement(t.url ? 'a' : 'div');
+    el.className = 'kartu' + (t.url ? '' : ' nonaktif');
+    if (t.url) { el.href = t.url; el.target = '_blank'; el.rel = 'noopener'; }
+    const j = document.createElement('strong'); j.textContent = t.judul;
+    const k = document.createElement('span'); k.textContent = t.url ? t.ket : 'Segera dibuka';
+    el.append(j, k);
+    wadah.append(el);
+  }
+}
+
+function buka(id) {
+  for (const n of ['wali','admin']) {
+    document.getElementById(n).hidden = n !== id;
+    document.getElementById('tab-' + n).setAttribute('aria-selected', n === id);
+  }
+}
+for (const n of ['wali','admin']) {
+  document.getElementById('tab-' + n).onclick = () => { history.replaceState(null, '', '#' + n); buka(n); };
+}
+buka(location.hash === '#admin' ? 'admin' : 'wali');
+</script>
+</body>
+</html>
