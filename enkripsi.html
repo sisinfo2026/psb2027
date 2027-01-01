@@ -19,11 +19,12 @@ button{width:100%;min-height:48px;margin-top:12px;border:0;border-radius:10px;ba
 <label for="pin">PIN</label>
 <input id="pin" type="password" autocomplete="off">
 <button id="muat">Muat link lama (opsional)</button>
-<label for="santri">Data Santri Baru</label><input id="santri" type="url">
-<label for="wawancara">Data Wawancara</label><input id="wawancara" type="url">
-<label for="ula">Daftar Ulang Ula</label><input id="ula" type="url">
-<label for="wustha">Daftar Ulang Wustha</label><input id="wustha" type="url">
-<label for="ulya">Daftar Ulang Ulya</label><input id="ulya" type="url">
+<label for="santri">View Data Santri</label><input id="santri" type="url">
+<label for="sistem">Sistem Penerimaan Santri</label><input id="sistem" type="url">
+<label for="wawancara">View Wawancara Walisantri</label><input id="wawancara" type="url">
+<label for="ula">View Daftar Ulang Ula</label><input id="ula" type="url">
+<label for="wustha">View Daftar Ulang Wustha</label><input id="wustha" type="url">
+<label for="ulya">View Daftar Ulang Ulya</label><input id="ulya" type="url">
 <button id="buat">Buat isi admin.js</button>
 <p id="pesan" role="status"></p>
 <label for="hasil">Salin semua teks ini ke admin.js</label>
@@ -33,7 +34,7 @@ button{width:100%;min-height:48px;margin-top:12px;border:0;border-radius:10px;ba
 <script src="kripto.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
-const BIDANG = ['santri','wawancara','ula','wustha','ulya'];
+const BIDANG = ['santri','sistem','wawancara','ula','wustha','ulya'];
 $('muat').onclick = async () => {
   try {
     const u = await bukaKunci(ADMIN_TERKUNCI, $('pin').value);
