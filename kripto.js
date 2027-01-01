@@ -25,9 +25,10 @@ async function bukaKunci(teks, pin) {
 const JENJANG = ['Ula', 'Wustha', 'Ulya'];
 function menuAdmin(u) {
   return [
-    {judul:'Data Santri Baru', ket:'Rekap data santri baru', url:u.santri},
-    {judul:'Data Wawancara', ket:'Rekap hasil wawancara wali santri', url:u.wawancara},
-    {judul:'Data Daftar Ulang', ket:'Pilih jenjang santri', sub:JENJANG.map((j) => (
-      {judul:'Data Daftar Ulang ' + j, ket:'Rekap daftar ulang jenjang ' + j, url:u[j.toLowerCase()]}))}
+    {judul:'View Data Santri', ket:'Rekap data santri baru', url:u.santri},
+    {judul:'Sistem Penerimaan Santri', ket:'Pengelolaan penerimaan santri baru', url:u.sistem},
+    {judul:'View Wawancara Walisantri', ket:'Rekap hasil wawancara wali santri', url:u.wawancara},
+    {judul:'View Daftar Ulang Santri', ket:'Pilih jenjang santri', sub:JENJANG.map((j) => (
+      {judul:'View Daftar Ulang ' + j, ket:'Rekap daftar ulang jenjang ' + j, url:u[j.toLowerCase()]}))}
   ];
 }
